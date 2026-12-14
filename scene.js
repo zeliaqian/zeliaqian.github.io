@@ -167,14 +167,14 @@ H.printGround(({ g, ppu, X, Z, rnd: grnd, washes, water, torn, drifts }) => {
   drawPolylineRibbon(g, JHU_GREY_ROUTE, X, Z, 1.9 * ppu, C.pathGrey);
   drawPolylineRibbon(g, JHU_GREY_ROUTE, X, Z, 0.2 * ppu, P2.rgba('#687078', 0.6), [0.5 * ppu, 0.65 * ppu]);
 
-  // Vintage Atlas Printed City Names & Years right onto the paper ground sheet!
+  // Vintage Atlas Printed City Names & Ages right onto the paper ground sheet!
   const mapLabels = [
-    { x: -28, z: 25.4, text: 'HANGZHOU · 拱墅', size: 1.05, color: 'rgba(92, 66, 44, 0.56)' },
-    { x: 10, z: 23.8, text: 'FUYANG · 富阳', size: 1.0, color: 'rgba(92, 66, 44, 0.54)' },
-    { x: -18, z: -11.4, text: '2022 · NANJING', size: 1.05, color: 'rgba(66, 94, 88, 0.58)' },
-    { x: 8, z: -4.2, text: '2026 · HANGZHOU', size: 0.98, color: 'rgba(128, 72, 46, 0.56)' },
-    { x: 32, z: -12.6, text: 'JHU · 555 PENN', size: 0.92, color: 'rgba(84, 92, 100, 0.55)' },
-    { x: 38, z: 16.2, text: 'MELBOURNE · UNIMELB', size: 1.0, color: 'rgba(46, 72, 108, 0.58)' },
+    { x: -28, z: 25.4, text: 'AGE <15 · HANGZHOU', size: 0.98, color: 'rgba(92, 66, 44, 0.56)' },
+    { x: 10, z: 23.8, text: 'AGE 15–17 · FUYANG', size: 0.96, color: 'rgba(92, 66, 44, 0.54)' },
+    { x: -18, z: -11.4, text: 'AGE 18–22 · NANJING', size: 0.98, color: 'rgba(66, 94, 88, 0.58)' },
+    { x: 8, z: -4.2, text: 'AGE 22 · HANGZHOU', size: 0.94, color: 'rgba(128, 72, 46, 0.56)' },
+    { x: 32, z: -12.6, text: 'AGE 22 · JHU 555 PENN', size: 0.88, color: 'rgba(84, 92, 100, 0.55)' },
+    { x: 38, z: 16.2, text: 'AGE 23+ · MELBOURNE', size: 0.96, color: 'rgba(46, 72, 108, 0.58)' },
   ];
   g.save();
   g.textAlign = 'center';
@@ -756,7 +756,7 @@ function updateMiniMapUI() {
   const chEyebrow = document.getElementById('chapter-eyebrow');
   const chCity = document.getElementById('chapter-city');
   if (chEyebrow && chCity && st) {
-    chEyebrow.textContent = `CHAPTER 0${st.order} · ${st.badge}`;
+    chEyebrow.textContent = `CHAPTER 0${st.order} · ${st.age} (${st.ageEn})`;
     chCity.textContent = `${st.shortName} — ${st.enName.split('·')[0].trim()}`;
   }
   placeRoadArrowsForStation(activeStationId);

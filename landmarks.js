@@ -1023,55 +1023,23 @@ export function placeMelbourneLandmarks(H, rnd) {
     tramCar.rotation.z = Math.sin(time * 7.0) * 0.018 * speed;
   });
 
-  // 4) Permanent Ornate Arched Paper Bridge spanning the river into Melbourne (fixed in place, never flips upside-down!)
+  // 4) Clean original-style Paper Sea Bridge (fixed permanently on the river crossing, aligned cleanly with the road!)
   const seaBridge = new THREE.Group();
-  const deckMat = matte('#e8dac0', paper);
-  const railMatB = matte('#f4ebd8', paper);
-  const stoneMatB = matte('#c9bfae', paper);
-  const bridgeLen = 11.4;
-  // Slightly arched bridge deck built from 3 smooth stepped/angled paper segments + approach ramps
-  const midSpan = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.42, 3.1), deckMat);
-  midSpan.position.y = 0.72;
-  const rampL = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.38, 3.1), deckMat);
-  rampL.position.set(-4.1, 0.42, 0);
-  rampL.rotation.z = 0.21;
-  const rampR = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.38, 3.1), deckMat);
-  rampR.position.set(4.1, 0.42, 0);
-  rampR.rotation.z = -0.21;
-  seaBridge.add(midSpan, rampL, rampR);
-  // Sturdy stone piers anchored into the river beneath the bridge
-  for (const px of [-3.2, 0, 3.2]) {
-    const pier = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, 3.35), stoneMatB);
-    pier.position.set(px, 0.32, 0);
-    seaBridge.add(pier);
-  }
-  // Rhythmic side balustrades, vertical posts, and 4 warm golden bridge-head lanterns!
-  for (const rz of [-1.46, 1.46]) {
-    const topRail = new THREE.Mesh(new THREE.BoxGeometry(bridgeLen - 0.6, 0.14, 0.16), railMatB);
-    topRail.position.set(0, 1.38, rz);
-    const botRail = new THREE.Mesh(new THREE.BoxGeometry(bridgeLen - 0.6, 0.10, 0.14), stoneMatB);
-    botRail.position.set(0, 0.98, rz);
-    seaBridge.add(topRail, botRail);
-    for (let px = -5.0; px <= 5.0; px += 1.25) {
-      const postH = Math.abs(px) > 4.2 ? 1.15 : 0.72;
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, postH, 0.18), stoneMatB);
-      post.position.set(px, 0.72 + postH * 0.32, rz);
-      seaBridge.add(post);
-      if (Math.abs(px) > 4.2) {
-        const lamp = new THREE.Mesh(new THREE.OctahedronGeometry(0.20, 1), matte('#f6d27a', paper));
-        lamp.position.set(px, 1.82, rz);
-        seaBridge.add(lamp);
-      }
-    }
-  }
-  seaBridge.position.set(26.5, 0.02, 0.0);
+  const span = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.48, 3.2), matte('#e6d7bc', paper));
+  span.position.y = 0.55;
+  const r1 = new THREE.Mesh(new THREE.BoxGeometry(8.6, 0.55, 0.2), matte('#efe4ce', paper));
+  r1.position.set(0, 1.05, 1.48);
+  const r2 = r1.clone();
+  r2.position.z = -1.48;
+  seaBridge.add(span, r1, r2);
+  seaBridge.position.set(27.6, 0.02, 1.7);
   seaBridge.rotation.y = -Math.atan2(14, 9);
-  tagLandmark(seaBridge, '跨海拱桥');
+  tagLandmark(seaBridge, '跨海纸桥');
   shadowize(seaBridge);
   H.scene.add(seaBridge);
 
-  // 5) Lush Melbourne Jacaranda Trees (浪漫紫色蓝花楹 — 100% on dry Melbourne land, zero trees in water!)
-  const jacs = [[48.5, 5.5], [50.5, 13.5], [49.5, 23.5], [43.5, 27.5], [30.5, 29.0], [19.5, 19.5]];
+  // 5) Lush Melbourne Jacaranda Trees (strictly on the Melbourne bank — zero trees on the opposite bank or in water!)
+  const jacs = [[48.5, 5.5], [50.5, 13.5], [49.5, 23.5], [43.5, 27.5], [31.5, 29.0]];
   for (const [tx, tz] of jacs) placeJacarandaTree(H, tx, tz, 0.95 + rnd() * 0.24, rnd);
 
   return {
