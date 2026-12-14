@@ -161,7 +161,19 @@
     box-shadow: 0 0 6px rgba(196, 91, 71, 0.7);
   }
 
-  /* ---- Centered Vintage Paper Frame Intro Overlay (3s hold + blur -> crisp fade + map zoom-in) ---- */
+  /* Hide HUD until 3D scene is ready & intro clears so users never see an empty half-loaded map */
+  .minimap-sheet, .zoom-controls, .bottom-bar, .controls-hint {
+    transition: opacity 0.9s ease;
+  }
+  body:not(.hud-visible) .minimap-sheet,
+  body:not(.hud-visible) .zoom-controls,
+  body:not(.hud-visible) .bottom-bar,
+  body:not(.hud-visible) .controls-hint {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* ---- Centered Editorial Paper Tag Intro Overlay (visible immediately at t=0, clears cleanly after 3D scene is ready!) ---- */
   .intro-overlay {
     position: fixed;
     inset: 0;
@@ -169,15 +181,19 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(242, 232, 208, 0.28);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(239, 230, 210, 0.96);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     pointer-events: none;
-    animation: overlayClear 4.8s ease-in-out forwards;
+    opacity: 1;
+    transition: background 1.0s ease;
+  }
+  body.scene-ready .intro-overlay {
+    background: rgba(239, 230, 210, 0.32);
+    animation: overlayClear 4.4s ease-in-out forwards;
   }
   @keyframes overlayClear {
-    0%   { opacity: 0; backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); }
-    12%  { opacity: 1; backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); }
+    0%   { opacity: 1; backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); }
     64%  { opacity: 1; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
     100% { opacity: 0; backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); visibility: hidden; }
   }
@@ -205,11 +221,13 @@
     box-shadow:
       0 14px 32px rgba(54, 36, 20, 0.18),
       0 2px 6px rgba(54, 36, 20, 0.08);
-    animation: frameFloat 4.8s ease-in-out forwards;
+    opacity: 1;
+  }
+  body.scene-ready .vintage-frame {
+    animation: frameFloat 4.4s ease-in-out forwards;
   }
   @keyframes frameFloat {
-    0%   { opacity: 0; transform: scale(0.96) translateY(8px); }
-    15%  { opacity: 1; transform: scale(1) translateY(0); }
+    0%   { opacity: 1; transform: scale(1) translateY(0); }
     65%  { opacity: 1; transform: scale(1) translateY(0); }
     100% { opacity: 0; transform: scale(1.02) translateY(-6px); }
   }

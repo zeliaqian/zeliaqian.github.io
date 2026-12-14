@@ -862,9 +862,12 @@ H.cue(0.1, () => {
   // Traveler stands ready on the flat printed map during the blurred intro
   H.fold(heroHandle, true, 0.02);
 });
-H.cue(3.55, () => {
-  // Right as the 3s intro frame begins fading out & map becomes crisp, Hangzhou Gongshu springs up piece by piece!
+H.cue(3.15, () => {
+  // Right as the intro tag begins fading out & map becomes crisp, reveal HUD and unfold Hangzhou Gongshu!
+  document.body.classList.add('hud-visible');
   introFinished = true;
   revealStation('hangzhou');
 });
 H.start();
+// Trigger the intro hold & smooth blur reveal ONLY after the 3D scene is fully initialized!
+requestAnimationFrame(() => document.body.classList.add('scene-ready'));
