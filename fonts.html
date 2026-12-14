@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字体方案预览 — Zelia's Space</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Great+Vibes&family=Long+Cang&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;500&family=Playfair+Display:ital,wght@0,500;1,500&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 32px 24px 48px;
+    background: #efe5cf;
+    color: #3e281a;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  h2 { margin: 0 0 6px; font-size: 20px; }
+  .hint { margin: 0 0 24px; font-size: 13px; color: #755b48; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; }
+  .card {
+    background: #f8f0de;
+    border: 2px solid #8a6c48;
+    border-radius: 6px;
+    padding: 28px 24px 26px;
+    box-shadow: 0 10px 24px rgba(58, 38, 22, 0.14), inset 0 0 0 5px #f8f0de, inset 0 0 0 6.5px rgba(138, 108, 72, 0.35);
+    text-align: center;
+  }
+  .label {
+    display: inline-block;
+    font-size: 11px;
+    color: #7c5e47;
+    background: #ebe0c6;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+  .cn { margin: 0; color: #3a2416; line-height: 1.35; }
+  .en { margin: 10px 0 0; color: #755842; }
+
+  /* A: ZCOOL XiaoWei + Cormorant Garamond Italic */
+  .f-a .cn { font-family: "ZCOOL XiaoWei", serif; font-size: 28px; letter-spacing: 0.12em; }
+  .f-a .en { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 17px; letter-spacing: 0.14em; }
+
+  /* B: Ma Shan Zheng + Playfair Display Italic */
+  .f-b .cn { font-family: "Ma Shan Zheng", cursive; font-size: 32px; letter-spacing: 0.1em; }
+  .f-b .en { font-family: "Playfair Display", serif; font-style: italic; font-size: 14px; letter-spacing: 0.12em; }
+
+  /* C: Long Cang + Great Vibes */
+  .f-c .cn { font-family: "Long Cang", cursive; font-size: 34px; letter-spacing: 0.1em; }
+  .f-c .en { font-family: "Great Vibes", cursive; font-size: 24px; letter-spacing: 0.04em; }
+
+  /* D: Noto Serif SC Light + Cinzel */
+  .f-d .cn { font-family: "Noto Serif SC", serif; font-weight: 300; font-size: 25px; letter-spacing: 0.2em; }
+  .f-d .en { font-family: "Cinzel", serif; font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h2>开场复古画框 · 中英文字体搭配预览</h2>
+    <p class="hint">4 组不同气质的免费 Google 字体实景效果，挑好直接告诉我编号（A / B / C / D），我马上配进你的巴洛克复古金框里！</p>
+    <div class="grid">
+      <div class="card f-a">
+        <div class="label">方案 A · 古典雕版画册（站酷小薇体 + Cormorant 斜体）</div>
+        <p class="cn">欢迎来到潜之越的纸艺空间</p>
+        <p class="en">Welcome to Zelia's Space</p>
+      </div>
+      <div class="card f-b">
+        <div class="label">方案 B · 温润手写毛笔（马善政楷书 + Playfair 斜体）</div>
+        <p class="cn">欢迎来到潜之越的纸艺空间</p>
+        <p class="en">Welcome to Zelia's Space</p>
+      </div>
+      <div class="card f-c">
+        <div class="label">方案 C · 浪漫复古花体（龙藏行书 + Great Vibes 花体）</div>
+        <p class="cn">欢迎来到潜之越的纸艺空间</p>
+        <p class="en">Welcome to Zelia's Space</p>
+      </div>
+      <div class="card f-d">
+        <div class="label">方案 D · 博物馆展签风（思源宋体极细 + Cinzel 罗马体）</div>
+        <p class="cn">欢迎来到潜之越的纸艺空间</p>
+        <p class="en">Welcome to Zelia's Space</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
