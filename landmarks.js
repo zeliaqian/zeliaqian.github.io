@@ -1064,8 +1064,8 @@ export function placeMelbourneLandmarks(H, rnd) {
       }
     }
   }
-  seaBridge.position.set(27.2, 0.02, -0.2);
-  seaBridge.rotation.y = -0.96;
+  seaBridge.position.set(26.5, 0.02, 0.0);
+  seaBridge.rotation.y = -Math.atan2(14, 9);
   tagLandmark(seaBridge, '跨海拱桥');
   shadowize(seaBridge);
   H.scene.add(seaBridge);

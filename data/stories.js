@@ -22,7 +22,7 @@ export const MAIN_ROUTE = [
   [8, -7],    // 11: 04 Hangzhou Internship (Huahe HQ)
   [16, -7],
   [22, -7],   // 13: Graduation Fork!
-  [27, -1],   // crossing paper sea bridge
+  [26.5, 0],  // crossing paper sea bridge in a clean straight line
   [31, 7],
   [33, 16],   // 16: 05B Melbourne (UniMelb)
 ];
