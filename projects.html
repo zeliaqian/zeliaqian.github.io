@@ -1,332 +1,84 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zelia's Portfolio — 潜之越的完整作品集</title>
-<link rel="icon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #efe6d3;
-    --paper: #f8f1e2;
-    --paper-deep: #eadcc2;
-    --ink: #3f2b1e;
-    --ink-soft: #755b48;
-    --accent: #c45b47;
-    --teal: #4e8a84;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    background:
-      radial-gradient(circle at 12% 8%, rgba(255, 252, 244, 0.7), transparent 45%),
-      radial-gradient(circle at 88% 92%, rgba(212, 192, 152, 0.35), transparent 50%),
-      var(--bg);
-    color: var(--ink);
-    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
-    line-height: 1.65;
-  }
-  .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: rgba(248, 241, 226, 0.92);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid rgba(70, 48, 34, 0.18);
-    padding: 12px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .back-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    background: var(--paper-deep);
-    border: 1px solid rgba(70, 48, 34, 0.32);
-    color: var(--ink);
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 600;
-    transition: background 0.15s ease, transform 0.12s ease;
-  }
-  .back-btn:hover { background: #e2cfa9; transform: translateY(-1px); }
-  .brand-script {
-    font-family: "Great Vibes", Georgia, cursive;
-    font-size: 26px;
-    color: var(--ink);
-  }
-  .wrap {
-    max-width: 1020px;
-    margin: 0 auto;
-    padding: 36px 22px 72px;
-  }
-  .hero {
-    text-align: center;
-    margin-bottom: 30px;
-  }
-  .hero-eyebrow {
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    color: var(--ink-soft);
-    text-transform: uppercase;
-  }
-  .hero h1 {
-    margin: 8px 0 8px;
-    font-size: clamp(24px, 3.6vw, 34px);
-    font-family: "Noto Serif SC", Georgia, serif;
-    letter-spacing: 0.06em;
-  }
-  .hero p {
-    margin: 0 auto;
-    max-width: 640px;
-    font-size: 14px;
-    color: var(--ink-soft);
-  }
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin: 26px 0 30px;
-  }
-  .filter-btn {
-    background: var(--paper);
-    border: 1px solid rgba(70, 48, 34, 0.28);
-    color: var(--ink);
-    border-radius: 999px;
-    padding: 6px 16px;
-    font-size: 13px;
-    cursor: pointer;
-    transition: all 0.16s ease;
-  }
-  .filter-btn:hover { background: var(--paper-deep); }
-  .filter-btn.active {
-    background: var(--ink);
-    color: #fbf5e8;
-    border-color: var(--ink);
-  }
-  .cards {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-  }
-  .case-card {
-    background: var(--paper);
-    border: 1.5px solid rgba(70, 48, 34, 0.38);
-    border-radius: 6px;
-    padding: 26px 28px;
-    box-shadow:
-      0 12px 28px rgba(54, 36, 20, 0.10),
-      inset 0 0 0 5px var(--paper),
-      inset 0 0 0 6px rgba(70, 48, 34, 0.14);
-    scroll-margin-top: 84px;
-    transition: box-shadow 0.25s ease, border-color 0.25s ease;
-  }
-  .case-card.highlighted {
-    border-color: var(--accent);
-    box-shadow:
-      0 0 0 3px rgba(196, 91, 71, 0.22),
-      0 16px 36px rgba(54, 36, 20, 0.16);
-  }
-  .case-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-  .postmark {
-    border: 1.5px dashed rgba(196, 91, 71, 0.72);
-    color: var(--accent);
-    padding: 2px 10px;
-    border-radius: 999px;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    transform: rotate(-2deg);
-  }
-  .cat-badge {
-    display: inline-block;
-    background: var(--paper-deep);
-    color: var(--ink-soft);
-    font-size: 11px;
-    padding: 2px 9px;
-    border-radius: 3px;
-    margin-bottom: 6px;
-  }
-  .case-card h2 {
-    margin: 0;
-    font-size: 21px;
-    font-family: "Noto Serif SC", Georgia, serif;
-  }
-  .case-role {
-    margin: 4px 0 0;
-    font-size: 12.5px;
-    color: var(--ink-soft);
-  }
-  .metrics {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px;
-    margin: 16px 0;
-  }
-  .metric-box {
-    background: rgba(255, 251, 242, 0.85);
-    border: 1px solid rgba(70, 48, 34, 0.18);
-    border-radius: 4px;
-    padding: 10px 12px;
-  }
-  .metric-val {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--accent);
-    font-family: "Noto Serif SC", Georgia, serif;
-  }
-  .metric-lbl {
-    font-size: 11.5px;
-    color: var(--ink-soft);
-    margin-top: 2px;
-  }
-  .case-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.6fr;
-    gap: 18px;
-    border-top: 1px dashed rgba(70, 48, 34, 0.22);
-    padding-top: 14px;
-    margin-top: 14px;
-  }
-  @media (max-width: 720px) {
-    .case-grid { grid-template-columns: 1fr; }
-  }
-  .case-col h4 {
-    margin: 0 0 6px;
-    font-size: 13px;
-    color: var(--ink);
-  }
-  .case-col p, .case-col ul {
-    margin: 0;
-    font-size: 13px;
-    color: #513c2e;
-  }
-  .case-col ul { padding-left: 18px; }
-  .case-col li + li { margin-top: 6px; }
-  .tech-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 16px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(70, 48, 34, 0.14);
-  }
-  .tech-tag {
-    font-size: 11px;
-    color: var(--ink-soft);
-    background: var(--paper-deep);
-    padding: 2px 9px;
-    border-radius: 3px;
-  }
-</style>
-</head>
-<body>
-  <header class="topbar">
-    <a class="back-btn" href="./index.html">← 返回 3D 纸艺地图</a>
-    <span class="brand-script">Zelia's Space</span>
-    <span style="font-size:12px;color:#755b48;">潜之越 · 作品与经历档案</span>
-  </header>
-
-  <main class="wrap">
-    <section class="hero">
-      <div class="hero-eyebrow">SELECTED WORKS & EXPERIENCE</div>
-      <h1>潜之越 · 项目作品与实践档案</h1>
-      <p>人工智能背景 · 独立交付 3 款水泵行业 0→1 数字化产品 · 兼具 AI 产品化落地、数据分析与双端 App 上架合规经验</p>
-      <div class="filters" id="filters">
-        <button class="filter-btn active" data-cat="all">全部项目 (6)</button>
-        <button class="filter-btn" data-cat="pump">水泵 0→1 产品 (3)</button>
-        <button class="filter-btn" data-cat="internship">实习与产品运营 (2)</button>
-        <button class="filter-btn" data-cat="research">AI 算法与科研 (1)</button>
-      </div>
-    </section>
-
-    <section class="cards" id="cards"></section>
-  </main>
-
-  <script type="module">
-    import { PORTFOLIO_ITEMS } from './data/projects.js';
-
-    const cardsEl = document.getElementById('cards');
-    let currentCat = 'all';
-
-    function render() {
-      const items = currentCat === 'all'
-        ? PORTFOLIO_ITEMS
-        : PORTFOLIO_ITEMS.filter((it) => it.category === currentCat);
-
-      cardsEl.innerHTML = items.map((it) => `
-        <article class="case-card" id="${it.id}">
-          <div class="case-head">
-            <div>
-              <span class="cat-badge">${it.categoryLabel}</span>
-              <h2>${it.title}</h2>
-              <p class="case-role">${it.role} · ${it.period}</p>
-            </div>
-            <span class="postmark">${it.postmark}</span>
-          </div>
-          <div class="metrics">
-            ${it.metrics.map((m) => `
-              <div class="metric-box">
-                <div class="metric-val">${m.value}</div>
-                <div class="metric-lbl">${m.label}</div>
-              </div>
-            `).join('')}
-          </div>
-          <div class="case-grid">
-            <div class="case-col">
-              <h4>业务痛点与背景</h4>
-              <p>${it.problem}</p>
-            </div>
-            <div class="case-col">
-              <h4>核心方案与落地成果</h4>
-              <ul>${it.solution.map((s) => `<li>${s}</li>`).join('')}</ul>
-            </div>
-          </div>
-          <div class="tech-row">
-            ${it.tech.map((t) => `<span class="tech-tag"># ${t}</span>`).join('')}
-          </div>
-        </article>
-      `).join('');
-    }
-
-    document.querySelectorAll('.filter-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentCat = btn.dataset.cat;
-        render();
-      });
-    });
-
-    render();
-
-    // Deep-link highlight when arriving from a 3D map project symbol (e.g., projects.html#pump-quote)
-    const hashId = location.hash.replace('#', '');
-    if (hashId) {
-      const target = document.getElementById(hashId);
-      if (target) {
-        setTimeout(() => {
-          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          target.classList.add('highlighted');
-        }, 120);
-      }
-    }
-  </script>
-</body>
-</html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潜之越 Zelia · AI 产品作品集</title><link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="projects.css"></head>
+<body class="portfolio">
+<header><div><a class="brand" href="index.html">Zelia's Space</a><a class="primary" id="return" href="index.html#0">← 返回 3D 地图</a></div></header>
+<main>
+<section class="profile" id="profile">
+<div><div class="eyebrow">PRODUCT PORTFOLIO　 /　 HANGZHOU</div>
+<h1>潜之越 <em>Zelia</em></h1>
+<strong>目标岗位：AI产品 / 产品运营 / 产品经理</strong>
+<p>我来自杭州，本科学习人工智能。围绕水泵行业，我做了三个从 0 到 1 的产品，分别解决销售报价、设备异常监测和能效诊断中的实际问题。</p></div>
+<div class="album">
+<button class="photo-stack" type="button" aria-label="切换到下一张照片">
+<img src="assets/zelia-1.webp" alt="树旁回头的 Zelia" draggable="false" fetchpriority="high">
+<img src="assets/zelia-2.webp" alt="红砖墙前看花的背影" draggable="false">
+<img src="assets/zelia-3.webp" alt="穿学士服捧着花束的 Zelia" draggable="false">
+<img src="assets/zelia-4.webp" alt="走在花树下的背影" draggable="false">
+</button>
+<div class="photo-note"><span aria-live="polite" aria-atomic="true">01 / 04</span>轻点翻看</div>
+</div></section>
+<section class="education"><div><h3>墨尔本大学</h3>信息系统硕士 MSIS · 即将入读</div><div><h3>南京理工大学紫金学院</h3>人工智能本科 · 2022–2026 · 优秀毕业生 Top 5%</div><div><h3>语言与资质</h3>IELTS 7.0 · CET-6<br>工信部人工智能应用技术（高级）</div></section>
+<div class="filters" aria-label="按分类筛选">
+<button data-cat="all" aria-pressed="true">全部</button><button data-cat="pump">水泵 0→1 产品</button><button data-cat="intern">实习与产品运营</button><button data-cat="research">AI 算法与科研</button><button data-cat="tools">桌面小组件</button>
+</div>
+<section id="cases">
+<article id="quote" data-tags="pump">
+<div><div class="eyebrow">01　 /　 TO B</div><h2>水泵销售报价与合同管理系统</h2><p class="metric">2 家企业落地</p></div>
+<div><p><b>业务问题</b>销售要把供应商报价转成对客报价，再将成交结果衔接到合同。如何减少信息在不同单据间的重复整理？</p>
+<p><b>产品方案</b>用 OCR 提取供应商报价信息，将识别、核对、销售报价与合同管理放入同一系统。用独立的 FastAPI 服务处理识别任务，业务数据统一存储。</p>
+<p><b>交付成果</b>23 张核心数据表、21 个页面，已在浙江斯迈尔能源和杭州瑞邦泵业实际落地。</p>
+<small>Spring Boot 3　/　Vue 3　/　MySQL　/　Redis　/　FastAPI　/　GLM OCR</small></div></article>
+<article id="monitor" data-tags="pump research">
+<div><div class="eyebrow">02　 /　 AI MONITORING</div><h2>基于深度学习的水泵异常监测系统</h2><p class="metric">97.1% 准确率</p></div>
+<div><p><b>业务问题</b>只有 60 份样本可用于研究，如何让模型从有限的时序数据中识别异常，并让使用者查看结果？</p>
+<p><b>产品方案</b>将样本从 60 份扩增到 750 份，使用 Bi-LSTM、Bi-GRU 和 Attention 提取时序特征。在网页端呈现监测结果，由 Flask 提供后端接口，MySQL 保存数据。</p>
+<p><b>项目成果</b>模型实验准确率达到 97.1%。完成全栈监测系统，毕业设计获评优秀，入选金种子计划。</p>
+<small>Bi-LSTM　/　Bi-GRU　/　Attention　/　Vue 3　/　Flask　/　MySQL</small></div></article>
+<article id="energy" data-tags="pump">
+<div><div class="eyebrow">03　 /　 MINI PROGRAM</div><h2>泵能效诊断小程序</h2><p class="metric">30 分钟 → 即时</p></div>
+<div><p><b>业务问题</b>单次人工计算需要约 30 分钟，现场难以即时给出诊断结论，后续还需要汇总记录。</p>
+<p><b>产品方案</b>将计算逻辑放进微信小程序。用户输入参数后即可查看结果，诊断记录保存在云端，支持导出 Excel。</p>
+<p><b>使用结果</b>单次诊断由半小时人工计算缩短为即时反馈，累计沉淀 48 条真实诊断记录。</p>
+<small>JavaScript　/　微信云开发　/　Excel 导出</small></div></article>
+<article id="intern" data-tags="intern"><div><div class="eyebrow">04　 /　 EXPERIENCE</div><h2>实习与产品运营</h2></div><div>
+<section><h3>杭州峰瞰智能科技有限公司</h3>
+<p class="role">产品助理实习生　·　2026.10 至今<br>杭州，华和控股集团总部大楼</p>
+<h4>企业 AI 客服与智能体测试</h4>
+<p>独立推进企业 AI 客服从需求调研、技术选型到上线。用 Dify 搭建 RAG 知识库问答工作流，接入微信公众号，设计客户接待、意图识别与销售线索自动推送流程。单次响应时间从<strong>约 18 秒缩短至秒级</strong>。</p>
+<p>参与 BossAI 智能体平台测试，发现约 29 项问题，并调研端侧 AI 算力底座技术及应用场景。</p>
+<h4>多平台应用发布与产品交付</h4>
+<p>参与 Peakoo 在 iOS、Android 和鸿蒙平台的发布，负责应用备案、隐私政策、用户协议、第三方信息共享清单和应用商店合规材料，协调开发团队跟进版本、功能与审核问题。</p>
+<p>主导编制 PeakStation 的 14 页对外规格书和接口标注图，参与梳理企业 AI 解决方案及改版对外演示文稿。</p>
+<h4>产品定位、海外调研与展会推广</h4>
+<p>主导 PeakNode 宣传材料改版，重新梳理产品定位、卖点和使用场景。<strong>迭代 33 版</strong>，形成 23 页产品介绍，用于产品发布、展会和客户交流。</p>
+<p>调研端侧 AI 硬件海外市场，覆盖 6 个区域、4 类渠道，提出分阶段出海策略。参与世界互联网大会乌镇峰会和深圳高交会，负责现场客户接待、产品讲解与市场推广。</p></section>
+<section><h3>凯捷咨询（Capgemini）</h3>
+<p class="role">数据分析助理　·　2025.06 – 2025.08<br>杭州　·　优秀实习生 Top 10%</p>
+<h4>数字名片小程序上线</h4>
+<p>接手小程序上线工作，在腾讯云搭建 PHP、Nginx 和 MySQL 环境，完成 HTTPS 配置及 ICP 备案。重写后端 API，修复 404、500 错误和 iOS 兼容性问题。</p>
+<p>接入 30 个行业分类，改造供需模块，打通 0 元 VIP 开通流程，撰写隐私指引，<strong>通过微信审核</strong>。</p>
+<h4>Bonjour 电子名片竞品分析</h4>
+<p>独立对比 3 款同类产品，结合百度指数分析用户特征，撰写涵盖用户画像、功能矩阵与变现路径的竞品报告。</p>
+<h4>杭叉集团 CRM 上线质量保障</h4>
+<p>主导客户、商机、合同回款、发票四大模块的功能与回归测试，使用 pandas 处理 <strong>1,000 余条数据</strong>定位异常。识别 7 个缺陷，提出 5 项优化建议和 6 个疑问点，逐项推动修复，交付测试报告与操作手册。</p></section>
+</div></article>
+<article id="research" data-tags="research"><div><div class="eyebrow">05　 /　 RESEARCH</div><h2>科研与竞赛</h2></div><div>
+<h3>江苏省大学生创新训练计划 · 人体行为识别</h3><p>2024 年，基于 ResNet50 开展人体行为识别研究，项目结题优秀。软件著作权登记号 2024SR0819365。</p>
+<h3>金砖国家技能创新大赛 · AI 算法设计与应用</h3><p>2024 年，担任组长，团队获优秀奖。</p></div></article>
+<article id="widgets" data-tags="tools">
+<div><div class="eyebrow">06　 /　 DESKTOP TOOLS</div><h2>桌面小组件</h2><p>这两个小组件都是我为自己设计并开发的，起点是每天都会遇到的小麻烦。</p><small>Windows　/　Electron　/　JavaScript</small></div>
+<div class="tools">
+<section id="usage"><h3><img src="assets/usage-icon.png" alt="">Antigravity Usage</h3>
+<p>使用多个 AI 模型时，我想随时知道最近用了多少。我做的用量小组件把 5 小时和一周的估算用量放在一起，还能按模型查看当天的 Token 分布。</p>
+<a href="assets/usage.png" target="_blank" rel="noopener" aria-label="放大查看 AI 用量小组件"><img src="assets/usage.png" alt="Antigravity Usage 的用量进度条、会话和模型统计"></a></section>
+<section id="daily"><h3><img src="assets/daily-icon.png" alt="">Daily · 每日待办</h3>
+<p>我给自己写了 Daily，让没做完的事自动延续到第二天。切换日期能回看当时的清单，调整任务时可选择只改当天，或从当天起修改，保留过去的记录。</p>
+<a href="assets/daily.png" target="_blank" rel="noopener" aria-label="放大查看每日待办小组件"><img src="assets/daily.png" alt="Daily 的周历、当天进度和任务列表"></a></section>
+<small>截图来自本地应用，任务和用量为示例数据。点击图片可查看大图。</small></div>
+</article>
+</section>
+<div class="end">Zelia's Space　·　潜之越<a href="#">回到顶部 ↑</a></div>
+</main><script type="module" src="js/projects.js"></script></body></html>

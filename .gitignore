@@ -1,3 +1,8 @@
 .DS_Store
 Thumbs.db
 *.log
+
+# Local reference material and generated copies
+/地域图片/
+/previews/
+*.zip
