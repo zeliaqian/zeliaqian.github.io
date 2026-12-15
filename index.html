@@ -326,15 +326,40 @@
     100% { transform: translate(-24px, 32px) rotate(-45deg); opacity: 0; }
   }
 
-  /* ---- Top-Right Zoom Controls ---- */
-  .zoom-controls {
+  /* ---- Top-Right Portfolio Link & Zoom Controls ---- */
+  .top-right-tools {
     position: fixed;
     top: 18px;
     right: 18px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    align-items: flex-end;
+    gap: 8px;
     z-index: 20;
+    transition: opacity 0.9s ease;
+  }
+  body:not(.hud-visible) .top-right-tools { opacity: 0; pointer-events: none; }
+  .portfolio-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 6px;
+    background: rgba(246, 237, 217, 0.95);
+    border: 1.5px solid rgba(70, 48, 34, 0.48);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 6px 16px rgba(58, 38, 22, 0.16);
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+  .portfolio-link:hover { background: #e8d8b7; transform: translateY(-1px); }
+  .zoom-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
   .zoom-btn {
     width: 34px;
@@ -611,6 +636,13 @@
     border: 1px solid rgba(70, 48, 34, 0.16);
     font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
   }
+  .letter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .letter-actions:empty { display: none; }
 </style>
 <script type="importmap">
 {
@@ -700,10 +732,13 @@
     </div>
   </div>
 
-  <!-- Top-Right Map Zoom Controls -->
-  <div class="zoom-controls" aria-label="地图缩放">
-    <button class="zoom-btn" id="btn-zoom-in" title="放大视角">+</button>
-    <button class="zoom-btn" id="btn-zoom-out" title="缩小俯瞰全景">−</button>
+  <!-- Top-Right Portfolio Switch & Map Zoom Controls -->
+  <div class="top-right-tools">
+    <a class="portfolio-link" href="./projects.html" title="查看全部项目与实习案例">🗂 完整作品集</a>
+    <div class="zoom-controls" aria-label="地图缩放">
+      <button class="zoom-btn" id="btn-zoom-in" title="放大视角">+</button>
+      <button class="zoom-btn" id="btn-zoom-out" title="缩小俯瞰全景">−</button>
+    </div>
   </div>
 
   <div class="controls-hint">左键拖拽平移地图 · 滚轮缩放全景 · 悬停地标看名称 · 点击路上箭头前往上/下一站</div>
@@ -732,6 +767,7 @@
       <p class="letter-summary" id="letter-summary"></p>
       <div id="letter-sections"></div>
       <div class="letter-tags" id="letter-tags"></div>
+      <div class="letter-actions" id="letter-actions"></div>
     </article>
   </div>
 

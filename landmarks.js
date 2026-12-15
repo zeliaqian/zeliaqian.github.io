@@ -1145,3 +1145,121 @@ export function createMailbox(station, paper) {
   shadowize(group);
   return { node: group, hitMesh, flagPivot, glowGroup, arrowGroup, station };
 }
+
+// ---- 3 CLICKABLE 3D PAPERCRAFT PROJECT SYMBOLS (Water-Pump Trio between Nanjing & Hangzhou Internship!) -----------
+
+export function createProjectSymbol(project, paper) {
+  const group = new THREE.Group();
+  group.name = `project-${project.id}`;
+
+  // Tactile round cream cardstock pedestal sitting beside the winding canal
+  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.32, 0.28, 12), matte('#efe4ce', paper));
+  pedestal.position.y = 0.14;
+  group.add(pedestal);
+
+  const obj = new THREE.Group();
+  obj.position.y = 0.28;
+
+  if (project.symbolType === 'phone') {
+    // 1) 泵能效诊断小程序 — Folded-paper 3D Smartphone standing slightly tilted on a paper strut!
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.18, 2.08, 0.20), matte('#3c4b5c', paper));
+    body.position.y = 1.12;
+    const screen = new THREE.Mesh(
+      new THREE.BoxGeometry(1.00, 1.72, 0.22),
+      signMaterial('#eaf4f2', '#2b5954', [
+        { text: '泵能效诊断', size: 44, weight: 'bold' },
+        { text: '小程序 · 48条', size: 28, weight: 'normal' },
+      ], { width: 256, height: 384, border: '#4e8a84', paper })
+    );
+    screen.position.y = 1.12;
+    const badge = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.08, 10), matte('#5ea878', paper));
+    badge.rotation.x = Math.PI / 2;
+    badge.position.set(0.38, 1.88, 0.14);
+    obj.add(body, screen, badge);
+    obj.rotation.x = -0.14;
+  } else if (project.symbolType === 'monitor') {
+    // 2) 基于深度学习的水泵异常监测系统 — 3D Papercraft Monitoring Dashboard Screen with live waveform print!
+    const standBase = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.12, 0.65), matte('#6d757e', paper));
+    standBase.position.y = 0.06;
+    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.55, 0.20), matte('#6d757e', paper));
+    neck.position.y = 0.36;
+    const bezel = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.48, 0.20), matte('#394654', paper));
+    bezel.position.y = 1.32;
+    // Custom waveform dashboard canvas texture
+    const c = document.createElement('canvas');
+    c.width = 384; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#243442';
+    g.fillRect(0, 0, 384, 256);
+    g.strokeStyle = 'rgba(130, 195, 190, 0.25)';
+    g.lineWidth = 2;
+    for (let y = 48; y < 220; y += 40) { g.beginPath(); g.moveTo(20, y); g.lineTo(364, y); g.stroke(); }
+    g.strokeStyle = '#73d4c2';
+    g.lineWidth = 6;
+    g.beginPath();
+    const pts = [[24,160],[70,152],[115,165],[160,145],[205,72],[240,175],[290,148],[356,154]];
+    pts.forEach(([px, py], i) => i === 0 ? g.moveTo(px, py) : g.lineTo(px, py));
+    g.stroke();
+    g.fillStyle = '#f28c68';
+    g.beginPath(); g.arc(205, 72, 11, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#f5ecd8';
+    g.font = 'bold 26px "Noto Serif SC", sans-serif';
+    g.fillText('97.1% AI 异常监测', 24, 42);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const screen = new THREE.Mesh(new THREE.BoxGeometry(1.94, 1.24, 0.22), new THREE.MeshLambertMaterial({ map: tex }));
+    screen.position.y = 1.32;
+    obj.add(standBase, neck, bezel, screen);
+  } else {
+    // 3) 水泵销售报价与合同管理系统 — 3D Papercraft Open Laptop with contract/quote UI!
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.14, 1.32), matte('#b8bec4', paper));
+    base.position.set(0, 0.08, 0.22);
+    const kb = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.16, 0.85), matte('#565e66', paper));
+    kb.position.set(0, 0.09, 0.16);
+    const lidPivot = new THREE.Group();
+    lidPivot.position.set(0, 0.14, -0.42);
+    lidPivot.rotation.x = -0.26;
+    const lid = new THREE.Mesh(new THREE.BoxGeometry(1.95, 1.32, 0.12), matte('#9ea6ae', paper));
+    lid.position.y = 0.66;
+    const screen = new THREE.Mesh(
+      new THREE.BoxGeometry(1.76, 1.12, 0.14),
+      signMaterial('#f6efe0', '#463022', [
+        { text: '报价与合同系统', size: 42, weight: 'bold' },
+        { text: '23表 · 21页 · OCR', size: 28, weight: 'normal' },
+      ], { width: 384, height: 240, border: '#cf6b42', paper })
+    );
+    screen.position.y = 0.66;
+    lidPivot.add(lid, screen);
+    obj.add(base, kb, lidPivot);
+  }
+
+  group.add(obj);
+
+  // Soft warm rotating halo ring around each project symbol so users immediately spot they're clickable!
+  const glowGroup = new THREE.Group();
+  glowGroup.position.y = 0.16;
+  const ringMat = new THREE.MeshBasicMaterial({ color: '#f2c974', transparent: true, opacity: 0.84, side: THREE.DoubleSide });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.36, 1.56, 36), ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  glowGroup.add(ring);
+  const arc = new THREE.Mesh(
+    new THREE.TorusGeometry(1.28, 0.05, 8, 28, Math.PI * 1.15),
+    new THREE.MeshBasicMaterial({ color: '#fff0c4', transparent: true, opacity: 0.9 })
+  );
+  arc.rotation.x = Math.PI / 2 - 0.2;
+  arc.position.y = 1.05;
+  glowGroup.add(arc);
+  group.add(glowGroup);
+
+  const hitMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 3.2, 2.6),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  hitMesh.position.y = 1.5;
+  hitMesh.userData.projectId = project.id;
+  hitMesh.userData.projectTitle = project.title;
+  group.add(hitMesh);
+
+  shadowize(group);
+  return { node: group, obj, glowGroup, hitMesh, project };
+}

@@ -4,6 +4,7 @@ import * as P2 from 'papercraft/lib/paperkit-2d.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { createHarness } from './harness.js';
 import { MAP_BOUNDS, MAIN_ROUTE, JHU_GREY_ROUTE, FORK_POINT, STATIONS } from './data/stories.js';
+import { MAP_PROJECTS } from './data/projects.js';
 import { createTraveler } from './traveler.js';
 import {
   placeHangzhouLandmarks,
@@ -13,6 +14,7 @@ import {
   placeJhuGreyLandmarks,
   placeMelbourneLandmarks,
   createMailbox,
+  createProjectSymbol,
   landmarkHitMeshes,
 } from './landmarks.js';
 
@@ -139,6 +141,23 @@ H.printGround(({ g, ppu, X, Z, rnd: grnd, washes, water, torn, drifts }) => {
   });
   inWater.push(water(njLake, { colors: ['#58a09c', '#387b7c'] }));
 
+  // Scenic Winding River curving behind Nanjing's mountains & flowing behind Nanjing -> Hangzhou Internship!
+  const northRiverPath = [
+    [-46, -24], [-36, -28], [-23, -29.5], [-10, -25.5], [-2, -18.5], [4, -15.5], [14, -18.5], [22, -25],
+  ];
+  const northRiverBand = (pts, halfW) => {
+    const left = [], right = [];
+    for (let i = 0; i < pts.length; i++) {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[Math.min(pts.length - 1, i + 1)];
+      const dx = p1[0] - p0[0], dz = p1[1] - p0[1], len = Math.hypot(dx, dz) || 1;
+      const nx = -dz / len, nz = dx / len;
+      left.push([pts[i][0] + nx * halfW, pts[i][1] + nz * halfW]);
+      right.unshift([pts[i][0] - nx * halfW, pts[i][1] - nz * halfW]);
+    }
+    return [...left, ...right];
+  };
+  inWater.push(water(northRiverBand(northRiverPath, 2.1), { colors: ['#5ca2a6', '#3c7e88'] }));
+
   // Hangzhou Internship Canal beside Huahe Holdings HQ
   const canal = [
     [-2, -13], [16, -20], [19, -17], [1, -10],
@@ -243,6 +262,25 @@ for (const st of STATIONS) {
   stationHinges[st.id].push(h);
   mailboxes.push(mb);
   mailboxHitMeshes.push(mb.hitMesh);
+}
+
+// ---- 4a. Place 3 Clickable 3D Project Symbols (Water-Pump Trio between Nanjing & Hangzhou Internship!) ------------
+const projectSymbols = [];
+const projectHitMeshes = [];
+
+for (const proj of MAP_PROJECTS) {
+  const sym = createProjectSymbol(proj, H.paper);
+  const h = H.popup(null, null, {
+    node: sym.node,
+    x: proj.mapPos[0],
+    z: proj.mapPos[1],
+    height: 2.6,
+    solid: 1.2,
+  });
+  // Unfold smoothly along with Nanjing / Internship chapter (or as soon as traveler walks between them!)
+  stationHinges.nanjing.push(h);
+  projectSymbols.push(sym);
+  projectHitMeshes.push(sym.hitMesh);
 }
 
 // ---- 4b. Clickable 3D Road Navigation Arrows (Prev / Next placed right on the cobblestone path!) -----------------
@@ -587,6 +625,13 @@ H.onStep((time, dt) => {
     }
   }
 
+  // Gently bob & rotate glowing halos on the 3 clickable Water-Pump 3D project symbols
+  for (let i = 0; i < projectSymbols.length; i++) {
+    const ps = projectSymbols[i];
+    ps.glowGroup.rotation.y = time * 1.15 + i;
+    ps.obj.position.y = 0.28 + Math.sin(time * 2.6 + i * 1.4) * 0.09;
+  }
+
   // Update live traveler dot on top-left mini-map
   updateMiniMapTravelerDot(hp.x, hp.z);
 });
@@ -660,6 +705,20 @@ H.renderer.domElement.addEventListener('pointermove', (e) => {
   }
   hoveredMailboxId = null;
 
+  // 1b) Check 3D Water-Pump Project Symbols
+  const projHits = raycaster.intersectObjects(projectHitMeshes, false);
+  if (projHits.length > 0) {
+    H.renderer.domElement.style.cursor = 'pointer';
+    const title = projHits[0].object.userData.projectTitle;
+    if (tooltipEl && title) {
+      tooltipEl.textContent = `✦ 点击查看项目：「${title}」`;
+      tooltipEl.style.left = `${e.clientX + 14}px`;
+      tooltipEl.style.top = `${e.clientY - 12}px`;
+      tooltipEl.classList.add('visible');
+    }
+    return;
+  }
+
   // 2) Check 3D Road Prev/Next Arrows
   const visibleArrows = roadArrowHitMeshes.filter((m) => m.parent?.visible);
   const arrowHits = raycaster.intersectObjects(visibleArrows, false);
@@ -710,6 +769,13 @@ addEventListener('pointerup', (e) => {
     const sid = mbHits[0].object.userData.stationId;
     openStoryModal(sid);
     navigateToStation(sid, false);
+    return;
+  }
+
+  const projHits = raycaster.intersectObjects(projectHitMeshes, false);
+  if (projHits.length > 0) {
+    const pid = projHits[0].object.userData.projectId;
+    openProjectPostcard(pid);
     return;
   }
 
@@ -808,6 +874,42 @@ function openStoryModal(stationId) {
   const tagsEl = document.getElementById('letter-tags');
   tagsEl.innerHTML = st.tags.map((t) => `<span class="paper-tag"># ${t}</span>`).join('');
 
+  const actionsEl = document.getElementById('letter-actions');
+  if (actionsEl) actionsEl.innerHTML = '';
+
+  modal.classList.add('open');
+}
+
+function openProjectPostcard(projectId) {
+  const proj = MAP_PROJECTS.find((p) => p.id === projectId);
+  if (!proj) return;
+  const modal = document.getElementById('letter-modal');
+  const card = document.getElementById('letter-card');
+  if (!modal || !card) return;
+
+  card.classList.remove('is-grey-branch');
+  document.getElementById('letter-postmark').textContent = proj.postmark;
+  document.getElementById('letter-badge').textContent = proj.categoryLabel;
+  document.getElementById('letter-title').textContent = proj.title;
+  document.getElementById('letter-period').textContent = `${proj.role} · ${proj.period}`;
+  document.getElementById('letter-subtitle').textContent = '水泵行业 0→1 独立交付项目摘要';
+  document.getElementById('letter-landmarks').innerHTML = proj.metrics
+    .map((m) => `<span class="lm-chip"><strong>${m.value}</strong> · ${m.label}</span>`)
+    .join('');
+  document.getElementById('letter-summary').textContent = proj.shortSummary;
+  document.getElementById('letter-sections').innerHTML = '';
+  document.getElementById('letter-tags').innerHTML = proj.tech
+    .map((t) => `<span class="paper-tag"># ${t}</span>`)
+    .join('');
+
+  const actionsEl = document.getElementById('letter-actions');
+  if (actionsEl) {
+    actionsEl.innerHTML = `
+      <a class="paper-btn primary" href="./projects.html#${proj.id}" style="text-decoration:none;">查看完整项目详情 →</a>
+      <button class="paper-btn" id="btn-back-to-map">← 返回地图</button>
+    `;
+    document.getElementById('btn-back-to-map')?.addEventListener('click', closeStoryModal);
+  }
   modal.classList.add('open');
 }
 
