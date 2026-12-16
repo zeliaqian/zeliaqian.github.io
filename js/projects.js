@@ -13,13 +13,6 @@ for(const filter of filters)filter.onclick=()=>{
  document.querySelector('.filters').scrollIntoView({block:'start'})
 }
 
-for(const a of [back,document.querySelector('.brand')])a.addEventListener('click',e=>{
- if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||matchMedia('(prefers-reduced-motion: reduce)').matches)return
- e.preventDefault()
- if(document.body.classList.contains('departing'))return
- document.body.classList.add('departing')
- setTimeout(()=>location.assign(a.href),690)
-})
 addEventListener('pageshow',()=>{
  sessionStorage.setItem('portfolioVisit','yes')
  document.body.classList.remove('departing')

@@ -1,110 +1,152 @@
 import {T,pi,group,box,cone,bind,wood,cream,gold} from './paper.js'
-
-const up=new T.Vector3(0,1,0)
-const clamp=x=>Math.max(0,Math.min(1,x))
-const smooth=x=>x*x*(3-2*x)
-const turn=(from,to)=>Math.atan2(Math.sin(to-from),Math.cos(to-from))
+import {bicycle,axle,radius,crank} from './cycle.js'
+const V=T.Vector3, up=new V(0,1,0)
+const {clamp,lerp,smoothstep}=T.MathUtils
+const turn=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
+const mounting=1.02,parking=1.08
+const mix=(a,b,t)=>a+turn(a,b)*t
 
 export function rig(root,body,color,costume){
+ const bike=bicycle(root)
+ if(costume===3){
+  box(root,wood,0,.854,-.555,.273,.269,.237)
+  box(root,gold,0,.913,-.555,.284,.042,.246)
+  bind(root)
+ }
  const limbs=[-1,1].map(side=>{
-  const arm=group(body,side*.218,.874,0)
-  arm.rotation.z=side*.34
-  cone(arm,color,0,-.18,0,.079,.099,.386,6)
-  cone(arm,gold,0,-.37,0,.1,.1,.048,6)
-  box(arm,cream,0,-.424,0,.102,.109,.105)
-  if(side===1&&costume===3){
-   box(arm,wood,.01,-.607,.008,.158,.267,.387)
-   box(arm,gold,.01,-.513,.008,.165,.035,.4)
-  }
-  bind(arm)
-  const boot=group(root)
+  const boot=group(root),hand=group(root)
   box(boot,wood,0,.051,.029,.109,.096,.187)
   box(boot,'#51392f',0,.014,.029,.115,.027,.194)
-  bind(boot)
-  const bones=[0,1].map(i=>{
+  cone(hand,cream,0,0,0,.055,.055,.102,7)
+  const bones=[0,1,2,3].map(i=>{
    const bone=group(root)
-   box(bone,i?wood:'#59382c',0,0,0,.087,1,.096)
+   if(i<2)box(bone,i?wood:'#59382c',0,0,0,.087,1,.096)
+   else{
+    cone(bone,color,0,0,0,.075,.089,1,7)
+    if(i===3)cone(bone,gold,0,.425,0,.084,.086,.15,7)
+   }
    return bind(bone)
   })
-  return {side,arm,boot,bones}
+  return {side,boot:bind(boot),hand:bind(hand),bones}
  })
- return {g:root,body,limbs}
+ return {g:root,body,limbs,bike}
 }
 
-export function journey(line,step,time,reduce){
- const length=line.getLength(),count=Math.round(length/.56)
- // Acceleration and braking take a fixed amount of time regardless of route length.
- const ramp=.46,duration=reduce?.01:count/2.85+ramp
- const sample=d=>step>0?d/count:1-d/count
- const contacts=Array.from({length:count+1},(_,k)=>{
-  const v=sample(k),p=line.getPointAt(v),dir=line.getTangentAt(v).multiplyScalar(step)
-  return {p,angle:Math.atan2(dir.x,dir.z)}
- })
- return {line,step,time,count,ramp,duration,contacts}
+// Distance samples give both wheels a shared heading. Limit lateral acceleration
+// in bends, then propagate braking and launch limits along the route.
+export function journey(line,step,time,reduce,parked){
+ const length=line.getLength(),n=Math.ceil(length/.065),ds=length/n
+ const point=d=>line.getPointAt(clamp(step>0?d/length:1-d/length,0,1))
+ const samples=[]
+ for(let i=0;i<=n;i++){
+  const d=i*ds,p=point(d),dir=point(d+axle).sub(point(d-axle))
+  samples.push({p,angle:Math.atan2(dir.x,dir.z),time:0,d})
+ }
+ for(let i=0;i<=n;i++){
+  const a=samples[Math.max(0,i-5)],b=samples[Math.min(n,i+5)],q=samples[i]
+  q.k=turn(a.angle,b.angle)/(b.d-a.d)
+  q.speed=Math.min(5.65,Math.sqrt(5.7/(Math.abs(q.k)+.001)),i?Math.sqrt(samples[i-1].speed**2+2*ds*6.4):0)
+ }
+ samples[n].speed=0
+ for(let i=n-1;i>=0;i--)samples[i].speed=Math.min(samples[i].speed,Math.sqrt(samples[i+1].speed**2+2*ds*7.1))
+ const gear=2*pi*radius*2.48
+ for(let i=1;i<=n;i++){
+  const a=samples[i-1],b=samples[i]
+  b.time=a.time+2*ds/(a.speed+b.speed)
+ }
+ const last=samples[n],drive=last.time
+ const rotation=turn(parked.angle,samples[0].angle)
+ const align=Math.abs(rotation)*.26
+ const duration=align+mounting+drive+parking
+ return {line,step,time,samples,drive,length,gear,parked,align,duration,rotation,reduce}
 }
 
-export function advance(ride,t,reduce){
- const {line,step,time,count,ramp,duration}=ride
- const s=Math.min(duration,Math.max(0,t-time)),left=duration-s
- const distance=reduce?1:clamp((s<ramp?s*s/(2*ramp):left<ramp?duration-ramp-left*left/(2*ramp):s-ramp/2)/(duration-ramp))
- const v=step>0?distance:1-distance
- const at=line.getPointAt(v),dir=line.getTangentAt(v).multiplyScalar(step)
- const effort=reduce?0:smooth(clamp(Math.min(s,left)/ramp))
- return {at,v,done:left<=0,angle:Math.atan2(dir.x,dir.z),effort,beat:distance*count,ride}
-}
-
-function footprint(ride,k,side){
- const {p,angle}=ride.contacts[k]
- return new T.Vector3(p.x+side*.116*Math.cos(angle),0,p.z-side*.116*Math.sin(angle))
+export function advance(r,t){
+ const {line,step,time,samples,drive,length,gear,parked,align,duration,rotation}=r
+ const elapsed=r.reduce?duration:clamp(t-time,0,duration)
+ const run=elapsed-align-mounting,sec=clamp(run,0,drive)
+ let lo=0,hi=samples.length-1
+ while(hi-lo>1){const mid=(lo+hi)>>1;if(samples[mid].time<=sec)lo=mid;else hi=mid}
+ const a=samples[lo],b=samples[hi],u=clamp((sec-a.time)/(b.time-a.time),0,1)
+ const speed=lerp(a.speed,b.speed,u),d=a.d+(sec-a.time)*(a.speed+speed)/2
+ const f=clamp((d-a.d)/(b.d-a.d),0,1),k=lerp(a.k,b.k,f)
+ const at=a.p.clone().lerp(b.p,f)
+ const mount=clamp((elapsed-align)/mounting,0,1)*(1-clamp((run-drive)/parking,0,1))
+ const pivot=align?smoothstep(elapsed,0,align):1
+ const angle=elapsed<align?parked.angle+rotation*pivot:mix(a.angle,b.angle,f)
+ const v=step>0?d/length:1-d/length
+ // Freewheel for the last metre. Continue from the crank angle left at the stop.
+ const spin=parked.spin+d/radius
+ const phase=parked.phase+Math.min(d,length-1.02)*2*pi/gear
+ const steer=clamp(Math.atan(2*axle*k),-.49,.49)*smoothstep(speed,0,1.5)
+ const lean=-clamp(Math.atan(k*speed*speed/20),-.205,.205)
+ return {ride:r,at,angle,v,spin,phase,mount,steer,lean,speed,side:parked.side,
+  pivotSteps:Math.sin(pivot*pi*Math.ceil(Math.abs(rotation)*2.4)),done:elapsed>=duration}
 }
 
 function segment(bone,a,b){
  const delta=b.clone().sub(a)
  bone.position.lerpVectors(a,b,.5)
- bone.scale.y=delta.length()+.025
+ bone.scale.y=delta.length()+.018
  bone.quaternion.setFromUnitVectors(up,delta.normalize())
 }
-
-// Solve the legs in the heading frame. During stance the sole stays at a fixed
-// point in world space even as the body turns and passes over the foot.
-export function pose(actor,at,heading,motion){
- const {g,limbs,body}=actor
- const {beat=0,effort=0,ride}=motion||{}
- const transfer=Math.cos(pi*beat)*effort
- const rise=.067*transfer*transfer+.058*(1-effort)
- g.position.copy(at);g.rotation.y=heading
- body.position.set(-.047*transfer,.125+rise,0)
- body.rotation.set(.038*effort,-.067*Math.sin(pi*beat)*effort,.028*transfer)
- limbs.forEach(({side,arm,boot,bones},j)=>{
-  boot.rotation.x=0
-  const sole=new T.Vector3(side*.116,0,0)
-  if(ride&&effort>0){
-   const nearest=j+2*Math.round((beat-j)/2)
-   // Both soles stay down during the short weight transfer.
-   const swinging=Math.abs(beat-nearest)>.56
-   if(swinging){
-    const prev=j+2*Math.floor((beat-j)/2)
-    const a=Math.max(0,prev),b=Math.min(ride.count,prev+2)
-    const start=Math.max(0,prev+.56),end=Math.min(ride.count,prev+1.44)
-    const u=clamp((beat-start)/(end-start))
-    sole.lerpVectors(footprint(ride,a,side),footprint(ride,b,side),smooth(u))
-    sole.y=.086*Math.sin(pi*u)**2
-    boot.rotation.x=.27*Math.sin(2*pi*u)*Math.sin(pi*u)*effort
-   }else sole.copy(footprint(ride,nearest,side))
-   sole.x-=at.x;sole.z-=at.z;sole.applyAxisAngle(up,-heading)
-  }
-  boot.position.copy(sole)
-  arm.rotation.x=side*.28*Math.sin(pi*beat-.13)*effort
-  const hip=new T.Vector3(side*.116+body.position.x,body.position.y+.399,0)
-  const ankle=sole.clone();ankle.y+=.072
-  const axis=ankle.clone().sub(hip)
-  const forward=new T.Vector3(0,-axis.z,axis.y).normalize().negate()
-  // Equal-length thigh and shin meet at the forward circle intersection.
-  const bend=Math.sqrt(Math.max(.0001,.268**2-axis.lengthSq()/4))
-  const knee=hip.clone().lerp(ankle,.5).addScaledVector(forward,bend)
-  segment(bones[0],hip,knee);segment(bones[1],knee,ankle)
- })
+function joint(bones,i,a,b,pole,len){
+ const axis=b.clone().sub(a),bend=Math.sqrt(Math.max(.0003,len*len-axis.lengthSq()/4))
+ axis.normalize()
+ pole.addScaledVector(axis,-axis.dot(pole)).normalize()
+ const mid=a.clone().lerp(b,.5).addScaledVector(pole,bend)
+ segment(bones[i],a,mid);segment(bones[i+1],mid,b)
 }
-export function face(heading,target,dt){
- return heading+turn(heading,target)*(1-Math.exp(-12*dt))
+
+export function pose(actor,at,m){
+ const {g,body,bike,limbs}=actor
+ const {angle,side,phase,spin,mount,steer,lean,speed}=m
+ const across=smoothstep(mount,.22,.75),seated=smoothstep(mount,.65,1)
+ const grip=smoothstep(mount,.01,.29),moving=smoothstep(speed,0,2)
+ g.position.copy(at);g.rotation.set(0,angle,lean,'YXZ')
+ bike.front.rotation.x=bike.rear.rotation.x=spin
+ bike.fork.rotation.y=steer
+ bike.stand.rotation.x=1.46*smoothstep(mount,.12,.31)
+ const pedalTargets=bike.pedals.map(({rod,platform},i)=>{
+  const a=phase+i*pi
+  rod.rotation.x=a
+  platform.position.y=.331+crank*Math.cos(a)
+  platform.position.z=crank*Math.sin(a)
+  return platform.position.clone().add(new V(0,.016,-.026))
+ })
+ // Move over the low frame before settling onto the saddle. On arrival the
+ // supporting foot goes down first and the other steps back through the frame.
+ const hip=new V(side*.54*(1-across),.581+.062*across+.15*seated,.014+.082*across-.213*seated)
+ hip.y+=.025*Math.abs(m.pivotSteps)
+ const yaw=turn(angle,.32)*(1-grip)
+ body.rotation.set(.135*seated,yaw,.022*moving*Math.sin(phase),'YXZ')
+ body.position.copy(hip).sub(new V(0,.399,0).applyEuler(body.rotation))
+ limbs.forEach(({side:s,boot,hand,bones},i)=>{
+  const same=s===side
+  const foot=new V(side*.54,0,.014).add(new V(s*.116,0,0).applyAxisAngle(up,yaw))
+  if(same){
+   const reach=smoothstep(mount,.48,.74)
+   foot.lerp(new V(s*.28,0,.103),reach)
+   foot.y+=.09*Math.sin(reach*pi)
+   const push=smoothstep(mount,.74,.99)
+   foot.lerp(pedalTargets[i],push)
+   foot.y+=.085*Math.sin(push*pi)
+  }else{
+   const pass=smoothstep(mount,.22,.69)
+   foot.lerp(new V(s*.212,.43,.145),smoothstep(mount,.21,.54))
+   foot.y=.43*smoothstep(mount,.19,.4)
+   foot.y+=.137*Math.sin(pi*pass)
+   foot.lerp(pedalTargets[i],smoothstep(mount,.54,.78))
+  }
+  foot.y+=Math.max(0,s*m.pivotSteps)*.093
+  boot.rotation.y=yaw;boot.position.copy(foot)
+  const ankle=foot.clone();ankle.y+=.072
+  const leg=hip.clone().add(new V(s*.125,0,0).applyAxisAngle(up,yaw))
+  joint(bones,0,leg,ankle,new V(s*.19,0,1).applyAxisAngle(up,yaw),.284)
+  const shoulder=new V(s*.215,.474,0).applyEuler(body.rotation).add(hip)
+  const target=new V(s*.263,1.063,-.14).applyAxisAngle(up,steer);target.z+=axle
+  const reach=same?grip:smoothstep(mount,.32,.68)
+  hand.position.copy(shoulder).add(new V(s*.134,-.427,.046).applyAxisAngle(up,yaw)).lerp(target,reach)
+  joint(bones,2,shoulder,hand.position,new V(s*.55,-1,-.32).applyAxisAngle(up,yaw),.245)
+ })
 }

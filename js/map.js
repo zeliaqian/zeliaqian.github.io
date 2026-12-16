@@ -1,4 +1,4 @@
-import {journey,advance,pose,face} from './walk.js'
+import {journey,advance,pose} from './walk.js'
 /* West Lake / 6 paper chapters. 0.036 cut edge, fibrous stock, lake #76b9b6,
 pine #285a50, tile #34595a, cream #fff0cb, red #ba4933, gold #edab46,
 wood #804436, terrain #e7d8ae. 42° oblique macro view, 50° side light,
@@ -9,7 +9,7 @@ import {chapters,summaries} from './data.js'
 const $=s=>document.querySelector(s),canvas=$('#scene'),dialog=$('dialog'),tip=$('#tooltip')
 let renderer
 try{renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}
-catch(e){$('#cover').innerHTML='<a class="paper" style="padding:28px" href="projects.html">当前浏览器无法显示 3D 地图，阅读完整作品集 ↗</a>';throw e}
+catch(e){$('#cover').classList.add('unavailable');$('#cover').innerHTML='<a class="paper" style="padding:28px" href="projects.html">当前浏览器无法显示 3D 地图，阅读完整作品集 ↗</a>';throw e}
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-10,10,6,-6,.1,145)
 scene.background=new T.Color('#e7d8ae')
@@ -19,26 +19,18 @@ scene.add(key,key.target,new T.HemisphereLight(0xfff9ec,0xffdbbe,1.66))
 build(scene)
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const navigation=performance.getEntriesByType('navigation')[0]?.type
-const resume=navigation!=='reload'&&sessionStorage.getItem('portfolioVisit')==='yes'&&
+const resume=document.body.hasAttribute('data-resume')||navigation!=='reload'&&sessionStorage.getItem('portfolioVisit')==='yes'&&
  (location.hash==='#return'||navigation==='back_forward')
 sessionStorage.removeItem('portfolioVisit')
 const station=n=>Math.min(5,Math.max(0,Number(n)||0))|0
 let current=resume?station(sessionStorage.getItem('station')):0,dest=current,
  highest=resume?Math.max(current,station(sessionStorage.getItem('unfolded'))):current,
- t=0,start=performance.now(),last=start,intro=resume||reduce?0:3,zoom=1,yaw=.045,pitch=.68,dx=0,dz=0,ride=null,muted=true,audio
+ t=0,start=performance.now(),last=start,intro=resume||reduce?0:3,zoom=1,yaw=.045,pitch=.68,dx=0,dz=0,ride=null
 document.body.classList.add(intro?'welcome':'returning')
 const seen=stops.map((_,i)=>i<=highest?-2:Infinity)
 seen[current]=intro?intro+1.74:-2
-function rustle(){
- if(muted)return
- audio??=new AudioContext()
- const b=audio.createBuffer(1,Math.floor(audio.sampleRate*.31),audio.sampleRate),d=b.getChannelData(0)
- let v=0;for(let i=0;i<d.length;i++)d[i]=(v=v*.84+(Math.random()-.5)*.16)*Math.sin(pi*i/d.length)*.44
- let s=audio.createBufferSource();s.buffer=b;s.connect(audio.destination);s.start()
-}
-$('#sound').onclick=()=>{muted=!muted;$('#waves').setAttribute('d',muted?'M16 10L21 15M21 10L16 15':'M16 8Q20 12 16 16M19 5Q26 12 19 19');rustle()}
 function card(html){
- rustle();$('#card').innerHTML=html
+ $('#card').innerHTML=html
  dialog.showModal()
 }
 window.readCard=i=>{
@@ -76,8 +68,8 @@ function travel(n){
  if(ride||current===dest)return
  const step=Math.sign(dest-current)
  const line=roads[Math.min(current,current+step)]
- ride=journey(line,step,t,reduce)
- controls.forEach(({a})=>a.visible=false);rustle()
+ ride=journey(line,step,t,reduce,parked)
+ controls.forEach(({a})=>a.visible=false)
 }
 window.travel=travel
 $('#prev').onclick=()=>travel(current-1);$('#next').onclick=()=>travel((current+1)%6);$('#open').onclick=()=>readCard(current)
@@ -112,30 +104,49 @@ canvas.onpointerup=e=>{pointers.delete(e.pointerId);if(!pointers.size&&dist<6&&d
 canvas.onpointercancel=e=>pointers.delete(e.pointerId)
 canvas.onpointerleave=()=>{hover=null;tip.style.display='none'}
 addEventListener('keydown',e=>{
- if(dialog.open||t<intro)return
+ if(!canvas.isConnected||dialog.open||t<intro)return
  if(e.key==='ArrowRight')travel(current+1)
  if(e.key==='ArrowLeft')travel(current-1)
  if(e.key==='Enter'&&document.activeElement===document.body)readCard(current)
 })
 const ease=u=>u*u*(3-2*u),clamp=v=>Math.min(1,Math.max(0,v))
 let follow=null
-let heading=.38,opened=false,returnStart=0
-addEventListener('pageshow',e=>{
- if(!e.persisted)return
+let parked={angle:1.42,spin:0,phase:1.55,side:-1,mount:0,steer:0,lean:0,speed:0,pivotSteps:0}
+let opened=false,returnStart=0
+function restoreMap(){
  sessionStorage.removeItem('portfolioVisit')
  dialog.close()
  returnStart=(performance.now()-start)/1000
  document.body.classList.remove('starting','returning','welcome')
  void document.body.offsetWidth
  document.body.classList.add('returning')
+ resize()
+}
+addEventListener('pageshow',e=>{if(e.persisted&&canvas.isConnected)restoreMap()})
+let suspendedAt=null, frameId
+addEventListener('mapleave',()=>{
+ cancelAnimationFrame(frameId)
+ suspendedAt=performance.now()
+ dialog.close()
+ hover=null
+ tip.style.display='none'
+})
+addEventListener('mapreturn',()=>{
+ if(suspendedAt===null)return
+ last=performance.now()
+ start+=last-suspendedAt
+ suspendedAt=null
+ restoreMap()
+ frameId=requestAnimationFrame(frame)
 })
 update()
 function frame(now){
+ if(suspendedAt!==null)return
  const dt=Math.min(.1,Math.max(0,(now-last)/1000));t=(now-start)/1000;last=now
  if(t>=intro&&!opened){opened=true;document.body.classList.remove('starting')}
  const progress=intro?ease(clamp((t-intro)/1.95)):1
  let [x,z]=stops[current],at=new T.Vector3(x,.156,z+(current===5?3.62:2.45))
- const motion=ride?advance(ride,t,reduce):null
+ const motion=ride?advance(ride,t):null
  if(motion){
   const {step,line}=ride
   at=motion.at
@@ -144,13 +155,14 @@ function frame(now){
   at.y=T.MathUtils.lerp(.156,roadHeight,ease(clamp((edgeDistance-.82)/.3)))
   x=at.x;z=at.z-2.45-(line===roads[4]?1.17*motion.v:0)
   if(motion.done){
-   current+=step;highest=Math.max(highest,current);seen[current]=Math.min(t,seen[current]);ride=null;update();rustle();if(dest!==current)travel(dest)
+   parked={...parked,angle:motion.angle,spin:motion.spin,phase:motion.phase}
+   current+=step;highest=Math.max(highest,current);seen[current]=Math.min(t,seen[current]);ride=null;update();if(dest!==current)travel(dest)
   }
  }
- heading=reduce?.38:face(heading,motion?.angle??.38,dt)
+
  avatars.forEach((actor,i)=>{
   actor.g.visible=i===current&&progress>.85
-  if(actor.g.visible)pose(actor,at,heading,motion)
+  if(actor.g.visible)pose(actor,at,motion||parked)
  })
  for(const {a,index,delay} of hinges){
  let u=t-seen[index]-delay
@@ -172,6 +184,6 @@ function frame(now){
  if(a){tip.textContent=a.name;tip.style.left=Math.min(innerWidth-tip.offsetWidth-10,hover.clientX+14)+'px';tip.style.top=Math.max(5,hover.clientY-48)+'px'}
  hover=null
  }
- requestAnimationFrame(frame)
+ frameId=requestAnimationFrame(frame)
 }
-requestAnimationFrame(frame)
+frameId=requestAnimationFrame(frame)

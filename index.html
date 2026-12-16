@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="assets/mark.svg"><title>Zelia's Space · 潜之越的纸上旅行</title><link rel="stylesheet" href="style.css"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="assets/mark.svg"><title>Zelia's Space · 潜之越的人生图鉴</title><link rel="stylesheet" href="style.css"></head>
 <body class="map starting">
 <canvas id="scene" aria-label="纸艺地图，方向键切换站点，回车打开信箱"></canvas>
 <div id="cover"><div class="ticket"><i></i>Welcome to Zelia's Space<i></i></div></div>
 <main id="hud">
 <section class="chapter paper"><div class="eyebrow" id="number"></div><h1 id="title"></h1><div id="eng"></div>
 <div id="minimap"><b>ZELIA'S MAP</b><svg viewBox="0 0 200 98"><path d="M19 79 Q46 66 80 73 T152 72 Q210 65 178 44 Q163 34 133 40 T90 38 Q55 38 24 18"/><path d="M133 40 L148 15" stroke="#999"/></svg></div></section>
-<aside><a class="primary" href="projects.html"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>完整作品集<span>↗</span></a><button id="sound" title="开启或关闭纸张音效" aria-label="纸张音效"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path id="waves" d="M16 10L21 15M21 10L16 15"/></svg></button></aside>
+<aside><a class="primary" href="projects.html"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>完整作品集<span>↗</span></a></aside>
 <div class="zoom"><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="缩小">−</button><button id="reset" title="回到当前站点" aria-label="回到当前站点"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2V5M12 19V22M2 12H5M19 12H22"/></svg></button></div>
 <nav class="paper"><button id="prev" aria-label="上一站">‹</button><button id="open"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M3 6L12 13L21 6"/></svg>打开信箱</button><button id="next">下一站 <span>›</span></button></nav>
 <footer><button id="help" aria-label="操作说明">?</button><span>拖动平移　·　右键旋转　·　滚轮缩放</span></footer>
 <div id="tooltip"></div></main>
 <dialog class="paper"><button id="close" aria-label="关闭">×</button><div id="card"></div></dialog>
-<noscript><a href="projects.html">阅读完整作品集</a></noscript>
+<a class="map-fallback" href="projects.html">地图加载较慢，先看完整作品集 ↗</a>
+<script defer src="js/music.js"></script>
+<script type="module" src="js/navigation.js"></script>
 <script type="module" src="js/map.js"></script></body></html>
-
-
